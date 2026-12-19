@@ -64,14 +64,32 @@ cc_static_library(
 cc_binary(
     name = "mochi_renderer_test",
     lang = "cpp",
+    # mochi_renderer_test.cpp needs a GPU: it is mochi_renderer_gpu_test.
     srcs = glob(
         includes = [ "test/**/*.cpp", "test/**/*.c" ],
-        excludes = [ "**/internal/**" ],
+        excludes = [ "**/internal/**", "test/mochi_renderer_test.cpp" ],
     ),
     deps = Targets([
         "//superdex_physics/libraries/mochi/third_party/filament:meshoptimizer",
         "//superdex_physics/libraries/mochi/third_party/googletest:gtest",
         "//superdex_physics/libraries/mochi/third_party/tinyxml2:tinyxml2",
+        ":mochi_renderer",
+    ]),
+    include_dirs = RelPaths([ "src" ]),
+    compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    headers = glob([
+        "src/**/*.h*",
+        "test/**/*.h*",
+    ]),
+)
+
+# Needs a graphics context.
+cc_binary(
+    name = "mochi_renderer_gpu_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/main.cpp", "test/mochi_renderer_test.cpp" ]),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/third_party/googletest:gtest",
         ":mochi_renderer",
     ]),
     include_dirs = RelPaths([ "src" ]),

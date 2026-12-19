@@ -31,12 +31,16 @@ namespace mochi {
 // extension.
 MochiErrorException::~MochiErrorException() = default;
 
+// Throws from here reach the extensions as MochiErrorException (mochi.Error, a RuntimeError),
+// never as a std:: exception type: with a static C++ runtime in each .so (Anubis's *_static
+// modes), std:: RTTI isn't shared across .so boundaries, so an extension can't catch it by type.
+
 namespace {
 Guarded<Context*> g_context{nullptr};
 
 void DestroyGlobalContextLocked(Context*& context) {
   if (!context) {
-    throw std::runtime_error("Mochi is not currently initialized.");
+    throw MochiErrorException("Mochi is not currently initialized.");
   }
   // Before destroying the context, clear the log callback. It may hold a reference to a
   // Python function that the user didn't release; otherwise, the interpreter can crash on exit
@@ -50,7 +54,7 @@ void DestroyGlobalContextLocked(Context*& context) {
 void InitGlobalContext(int numWorkerThreads) {
   g_context.Mutate([numWorkerThreads](Context*& context) {
     if (context) {
-      throw std::runtime_error("Mochi has already been initialized.");
+      throw MochiErrorException("Mochi has already been initialized.");
     }
     context = mochi::CreateContext(numWorkerThreads);
   });
@@ -82,7 +86,7 @@ void DestroyGlobalContext() {
 
 void CheckContext() {
   if (!GetContext()) {
-    throw std::runtime_error("Please call mochi.initialize(num_worker_threads) first.");
+    throw MochiErrorException("Please call mochi.initialize(num_worker_threads) first.");
   }
 }
 

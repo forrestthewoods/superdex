@@ -3,14 +3,17 @@
 #   anubis run   -m //mode:win_release -t //:venv -- python <script>
 #   anubis build -m //mode:win_release -t //:physics_wheel   (a .whl, listed by --outputs-json)
 
-# superdex_python/pyproject.toml
+# superdex_physics/wheels/superdex-physics/pyproject.toml
 py_package(
     name = "physics",
     native_dir = "superdex/physics/_native",
-    targets = Targets([ "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics_py" ]),
+    targets = Targets([
+        "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics_py",
+        "//superdex_physics/libraries/mochi/mochi_mesh:mochi_mesh_py",
+    ]),
 )
 
-# superdex_robotics/pyproject.toml
+# superdex_robotics/wheels/superdex-robotics/pyproject.toml
 py_package(
     name = "robotics",
     native_dir = "superdex/robotics/_native",
@@ -19,17 +22,20 @@ py_package(
     deps = Targets([ ":physics" ]),
 )
 
-# superdex_physics_fp64/pyproject.toml
+# superdex_physics/wheels/superdex-physics-fp64/pyproject.toml
 py_package(
     name = "physics_fp64",
     native_dir = "superdex_physics_fp64/_native",
-    targets = Targets([ "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics_py" ]),
+    targets = Targets([
+        "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics_py",
+        "//superdex_physics/libraries/mochi/mochi_mesh:mochi_mesh_py",
+    ]),
     # Double precision, built next to the single-precision package
     # (like upstream's build-fp64 tree).
     mode_vars = { precision = "double" },
 )
 
-# superdex_robotics_fp64/pyproject.toml
+# superdex_robotics/wheels/superdex-robotics-fp64/pyproject.toml
 py_package(
     name = "robotics_fp64",
     native_dir = "superdex_robotics_fp64/_native",
@@ -68,9 +74,9 @@ py_package(
 py_wheel(
     name = "physics_wheel",
     package = Target(":physics"),
-    project = RelPath("superdex_python"),
+    project = RelPath("superdex_physics/wheels/superdex-physics"),
     srcs = glob(
-        includes = [ "superdex_python/README.md", "superdex_python/LICENSE", "superdex_python/thirdparty_licenses/**/*", "superdex_python/superdex/**/*" ],
+        includes = [ "superdex_physics/wheels/superdex-physics/README.md", "superdex_physics/wheels/superdex-physics/LICENSE", "superdex_physics/wheels/superdex-physics/thirdparty_licenses/**/*", "superdex_physics/wheels/superdex-physics/superdex/**/*" ],
         excludes = [ "**/__pycache__/**" ],
     ),
 )
@@ -78,9 +84,9 @@ py_wheel(
 py_wheel(
     name = "robotics_wheel",
     package = Target(":robotics"),
-    project = RelPath("superdex_robotics"),
+    project = RelPath("superdex_robotics/wheels/superdex-robotics"),
     srcs = glob(
-        includes = [ "superdex_robotics/README.md", "superdex_robotics/LICENSE", "superdex_robotics/thirdparty_licenses/**/*", "superdex_robotics/superdex/**/*" ],
+        includes = [ "superdex_robotics/wheels/superdex-robotics/README.md", "superdex_robotics/wheels/superdex-robotics/LICENSE", "superdex_robotics/wheels/superdex-robotics/thirdparty_licenses/**/*", "superdex_robotics/superdex/**/*" ],
         excludes = [ "**/__pycache__/**" ],
     ),
 )
@@ -88,9 +94,9 @@ py_wheel(
 py_wheel(
     name = "physics_fp64_wheel",
     package = Target(":physics_fp64"),
-    project = RelPath("superdex_physics_fp64"),
+    project = RelPath("superdex_physics/wheels/superdex-physics-fp64"),
     srcs = glob(
-        includes = [ "superdex_physics_fp64/README.md", "superdex_physics_fp64/LICENSE", "superdex_physics_fp64/thirdparty_licenses/**/*", "superdex_physics_fp64/superdex_physics_fp64/**/*" ],
+        includes = [ "superdex_physics/wheels/superdex-physics-fp64/README.md", "superdex_physics/wheels/superdex-physics-fp64/LICENSE", "superdex_physics/wheels/superdex-physics-fp64/thirdparty_licenses/**/*", "superdex_physics/wheels/superdex-physics-fp64/superdex_physics_fp64/**/*" ],
         excludes = [ "**/__pycache__/**" ],
     ),
 )
@@ -98,9 +104,9 @@ py_wheel(
 py_wheel(
     name = "robotics_fp64_wheel",
     package = Target(":robotics_fp64"),
-    project = RelPath("superdex_robotics_fp64"),
+    project = RelPath("superdex_robotics/wheels/superdex-robotics-fp64"),
     srcs = glob(
-        includes = [ "superdex_robotics_fp64/README.md", "superdex_robotics_fp64/LICENSE", "superdex_robotics_fp64/thirdparty_licenses/**/*", "superdex_robotics_fp64/superdex_robotics_fp64/**/*" ],
+        includes = [ "superdex_robotics/wheels/superdex-robotics-fp64/README.md", "superdex_robotics/wheels/superdex-robotics-fp64/LICENSE", "superdex_robotics/wheels/superdex-robotics-fp64/thirdparty_licenses/**/*", "superdex_robotics/wheels/superdex-robotics-fp64/superdex_robotics_fp64/**/*" ],
         excludes = [ "**/__pycache__/**" ],
     ),
 )
@@ -143,7 +149,7 @@ py_env(
     name = "venv",
     project = RelPath("."),
     packages = Targets([ ":physics", ":robotics" ]),
-    sync_args = [ "--package", "superdex-physics", "--package", "superdex-robotics", "--package", "superdex-lab" ],
+    sync_args = [ "--extra", "core" ],
 )
 
 # Every package: adds the double-precision twins, the debugger, studio and
@@ -152,5 +158,5 @@ py_env(
     name = "venv_full",
     project = RelPath("."),
     packages = Targets([ ":physics", ":robotics", ":physics_fp64", ":robotics_fp64", ":physics_debugger", ":studio", ":mesh_cli" ]),
-    sync_args = [ "--package", "superdex-physics", "--package", "superdex-robotics", "--package", "superdex-physics-fp64", "--package", "superdex-robotics-fp64", "--package", "superdex-physics-debugger", "--package", "superdex-studio", "--package", "superdex-mesh-cli", "--package", "superdex-lab" ],
+    sync_args = [ "--extra", "fp64", "--extra", "gui" ],
 )

@@ -97,3 +97,25 @@ cc_binary(
         "src/**/*.h*",
     ]),
 )
+
+# The mochi_mesh Python extension (CMake: pybind/CMakeLists.txt; nanobind, no
+# NB_DOMAIN). It ships in superdex-physics. mochi_mesh and mochi_core are
+# linked in statically: the module shares no state with mochi_physics.
+py_extension(
+    name = "mochi_mesh_py",
+    module = select(
+        (precision) => {
+            (double) = "mochi_mesh_double",
+            default = "mochi_mesh",
+        }
+    ),
+    lang = "cpp",
+    srcs = RelPaths([ "pybind/mesh_tools_pybind.cpp" ]),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/third_party/nanobind:nanobind",
+        ":mochi_mesh",
+    ]),
+    private_include_dirs = RelPaths([ "pybind", "." ]),
+    private_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    private_headers = [],
+)

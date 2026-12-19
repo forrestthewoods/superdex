@@ -107,8 +107,7 @@ cc_binary(
 # Shared build (CMake MOCHI_BUILD_SHARED=ON), for the Python extensions:
 # mochi_physics and the pybind core are each one .so, which the physics and
 # robotics extensions both link, so they share one copy of mochi's state,
-# RTTI and g_context. libc++ is static in each .so (hidden), so no std::
-# exception may cross these boundaries; MochiErrorException is our own type.
+# RTTI and g_context.
 cc_shared_library(
     name = "mochi_physics_shared",
     output_name = select(
@@ -163,12 +162,20 @@ cc_shared_library(
     srcs = RelPaths([ "pybind/core/pybind_core.cpp" ]),
     deps = Targets([
         "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
-        "//superdex_physics/libraries/mochi/third_party/pybind11:pybind11",
+        "//superdex_physics/libraries/mochi/third_party/nanobind:nanobind",
         "//toolchains:python_headers",
         ":mochi_physics_shared",
     ]),
     public_include_dirs = RelPaths([ "pybind/core" ]),
     private_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    # mochi_set_hidden_symbol_visibility
+    private_compiler_flags = select(
+        (target_platform) => {
+            (linux) = [ "-fvisibility=hidden", "-fno-semantic-interposition" ],
+            (macos) = [ "-fvisibility=hidden" ],
+            default = [],
+        }
+    ),
     public_headers = glob([
         "pybind/core/**/*.h*",
     ]),
@@ -177,7 +184,8 @@ cc_shared_library(
     ]),
 )
 
-# The mochi_physics Python extension (CMake: pybind/CMakeLists.txt).
+# The mochi_physics Python extension (CMake: pybind/CMakeLists.txt; nanobind,
+# not the stable ABI).
 py_extension(
     name = "mochi_physics_py",
     module = select(
@@ -193,7 +201,7 @@ py_extension(
     ),
     deps = Targets([
         "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
-        "//superdex_physics/libraries/mochi/third_party/pybind11:pybind11",
+        "//superdex_physics/libraries/mochi/third_party/nanobind:nanobind",
         "//superdex_physics/libraries/mochi:mochi_root",
         ":mochi_physics_shared",
         ":mochi_pybind_core",
@@ -202,7 +210,7 @@ py_extension(
         "pybind/src",
         "private/diffsim/include",
     ]),
-    private_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    private_defines = [ "MOCHI_USE_REFLECTION=1", "NB_DOMAIN=mochi" ],
     private_headers = glob([
         "private/diffsim/include/**/*.h*",
         "pybind/src/**/*.h*",

@@ -36,6 +36,7 @@ namespace mochi {
 class NB_EXPORT MochiErrorException : public std::runtime_error {
  public:
   explicit MochiErrorException(Error const& e) : std::runtime_error(e.ToString()) {}
+  explicit MochiErrorException(char const* message) : std::runtime_error(message) {}
   MochiErrorException(MochiErrorException const&) = default;
   MochiErrorException& operator=(MochiErrorException const&) = default;
   MochiErrorException(MochiErrorException&&) = default;

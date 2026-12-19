@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 
 [[package]]
@@ -649,10 +649,11 @@ requires-dist = [
     { name = "superdex-physics-fp64", marker = "extra == 'double'", specifier = "==1.2.0" },
     { name = "superdex-physics-fp64", marker = "extra == 'fp64'", specifier = "==1.2.0" },
     { name = "tabulate" },
+    { name = "torch", marker = "extra == 'torch'" },
     { name = "trimesh" },
     { name = "typing-extensions" },
 ]
-provides-extras = ["double", "fp64"]
+provides-extras = ["double", "fp64", "torch"]
 
 [[package]]
 name = "superdex-physics-debugger"
