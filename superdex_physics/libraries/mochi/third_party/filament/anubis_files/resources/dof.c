@@ -2,5 +2,5 @@
    C23 #embed of the checked-in prebuilt material package. */
 #include <stdint.h>
 const uint8_t DOF_PACKAGE[] = {
-#embed "../../filament/src/buck_generated/generated/resources/dof.bin"
+#embed "../../filament/src/prebuilt/generated/resources/dof.bin"
 };

@@ -2,5 +2,5 @@
    C23 #embed of the checked-in prebuilt material package. */
 #include <stdint.h>
 const uint8_t SSAO_PACKAGE[] = {
-#embed "../../filament/src/buck_generated/generated/resources/ssao.bin"
+#embed "../../filament/src/prebuilt/generated/resources/ssao.bin"
 };

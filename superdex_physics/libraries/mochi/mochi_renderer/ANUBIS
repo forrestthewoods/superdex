@@ -81,3 +81,14 @@ cc_binary(
         "test/**/*.h*",
     ]),
 )
+
+# src/path.cpp alone, for superdex_studio's headless IK tests (CMake compiles
+# it into each test with mochi_renderer's include dir, not the renderer).
+cc_static_library(
+    name = "mochi_renderer_path",
+    lang = "cpp",
+    srcs = RelPaths([ "src/path.cpp" ]),
+    deps = Targets([ "//superdex_physics/libraries/mochi/mochi_core:mochi_core" ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    public_headers = glob([ "include/**/*.h*" ]),
+)

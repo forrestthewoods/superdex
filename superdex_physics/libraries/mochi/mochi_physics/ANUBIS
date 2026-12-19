@@ -30,14 +30,10 @@ cc_static_library(
 cc_static_library(
     name = "mochi_physics_dbg",
     lang = "cpp",
-    srcs = glob(
-        includes = [ "dbg/src/**/*.cpp", "dbg/src/**/*.c" ],
-        excludes = [ "**/internal/**" ],
-    ),
+    # Header-only since 1.2.
+    srcs = [],
     deps = Targets([ "//superdex_physics/libraries/mochi/mochi_core:mochi_core" ]),
     public_include_dirs = RelPaths([ "dbg/include", "include" ]),
-    private_include_dirs = RelPaths([ "dbg/src" ]),
-    private_defines = [ "MOCHI_USE_REFLECTION=1" ],
     public_headers = glob([
         "dbg/include/**/*.h*",
         "include/**/*.h*",

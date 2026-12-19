@@ -2,5 +2,5 @@
    C23 #embed of the checked-in prebuilt material package. */
 #include <stdint.h>
 const uint8_t FLARE_PACKAGE[] = {
-#embed "../../filament/src/buck_generated/generated/resources/flare.bin"
+#embed "../../filament/src/prebuilt/generated/resources/flare.bin"
 };

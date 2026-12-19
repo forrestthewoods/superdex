@@ -1,5 +1,6 @@
-# Third-party sources for superdex_mesh_cli, installed by Natron
-# (natron.toml: occt, cgal, boost, rapidjson) into this directory.
+# Third-party sources installed by Natron into this directory (natron.toml:
+# occt, cgal, boost, rapidjson for superdex_mesh_cli; pinocchio, urdfdom,
+# urdfdom_headers, console_bridge for superdex_control).
 
 # CGAL 6.1.1, header-only, configured like superdex's CMake.
 cc_static_library(
@@ -47,6 +48,79 @@ cc_static_library(
     public_include_dirs = RelPaths([ "rapidjson" ]),
     public_headers = glob([
         "rapidjson/**/*.h*",
+    ]),
+)
+
+# Pinocchio 3.5.0 for superdex_control: header-only but for its URDF parser,
+# which is built here with urdfdom 5.0.0, urdfdom_headers 1.1.2, console_bridge
+# 1.0.2 and Mochi's TinyXML-2, as superdex_robotics/control/cmake/third_party.cmake
+# does. pinocchio_generated holds the headers Pinocchio's CMake would write; it
+# comes first, so every copy of Pinocchio uses them.
+cc_static_library(
+    name = "pinocchio",
+    lang = "cpp",
+    srcs = RelPaths([
+        "pinocchio/src/parsers/urdf/model.cpp",
+        "pinocchio/src/parsers/urdf/utils.cpp",
+        "urdfdom/urdf_parser/src/joint.cpp",
+        "urdfdom/urdf_parser/src/link.cpp",
+        "urdfdom/urdf_parser/src/model.cpp",
+        "urdfdom/urdf_parser/src/pose.cpp",
+        "urdfdom/urdf_parser/src/twist.cpp",
+        "urdfdom/urdf_parser/src/urdf_model_state.cpp",
+        "urdfdom/urdf_parser/src/urdf_sensor.cpp",
+        "urdfdom/urdf_parser/src/world.cpp",
+        "console_bridge/src/console.cpp",
+    ]),
+    deps = Targets([
+        # Not linked into anything by CMake; here for its public compiler
+        # flags, which superdex_control and this parser share.
+        "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
+        "//superdex_physics/libraries/mochi/third_party/eigen:eigen",
+        "//superdex_physics/libraries/mochi/third_party/tinyxml2:tinyxml2",
+        ":boost",
+    ]),
+    public_include_dirs = RelPaths([
+        "pinocchio_generated",
+        "pinocchio/include",
+        "urdfdom_headers/include",
+    ]),
+    public_defines = [
+        "PINOCCHIO_WITH_URDFDOM",
+        "PINOCCHIO_URDFDOM_TYPEDEF_SHARED_PTR",
+        "PINOCCHIO_URDFDOM_USE_STD_SHARED_PTR",
+        # Boost 1.77 derives boost::hash from std::unary_function, which newer libc++ removes.
+        "BOOST_NO_CXX98_FUNCTION_BASE=1",
+        # Boost 1.77's Asio detects std::invoke_result only on MSVC.
+        "BOOST_ASIO_HAS_STD_INVOKE_RESULT=1",
+    ] + select(
+        (target_platform) => {
+            # Pinocchio includes windows.h; Boost would ask for compiled Boost libraries.
+            (windows) = [ "NOMINMAX", "BOOST_ALL_NO_LIB" ],
+            default = [],
+        }
+    ),
+    private_include_dirs = RelPaths([
+        "urdfdom/urdf_parser/include",
+        "console_bridge/include",
+    ]),
+    private_defines = [ "URDFDOM_STATIC", "CONSOLE_BRIDGE_STATIC_DEFINE" ],
+    private_compiler_flags = [ "-w" ] + select(
+        (target_platform) => {
+            (windows) = [],
+            default = [ "-fvisibility=hidden", "-fno-semantic-interposition" ],
+        }
+    ),
+    public_headers = glob([
+        "pinocchio_generated/**/*.h*",
+        "pinocchio/include/**/*.h*",
+        "pinocchio/include/**/*.hxx",
+        "urdfdom_headers/include/**/*.h*",
+    ]),
+    private_headers = glob([
+        "urdfdom/urdf_parser/include/**/*.h*",
+        "urdfdom/urdf_parser/src/*.hpp",
+        "console_bridge/include/**/*.h*",
     ]),
 )
 

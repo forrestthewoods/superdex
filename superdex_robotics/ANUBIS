@@ -13,6 +13,7 @@ cc_static_library(
         "//superdex_physics/libraries/mochi/third_party/tinyxml2:tinyxml2",
         "//superdex_physics/libraries/mochi/third_party/xxhash:xxhash",
         "//superdex_physics:headers",
+        "//superdex_robotics/control:superdex_control",
     ]),
     public_include_dirs = RelPaths([ "include" ]),
     private_include_dirs = RelPaths([
@@ -71,6 +72,7 @@ cc_shared_library(
         "//superdex_physics/libraries/mochi/third_party/tinyxml2:tinyxml2",
         "//superdex_physics/libraries/mochi/third_party/xxhash:xxhash",
         "//superdex_physics:headers",
+        "//superdex_robotics/control:superdex_control",
     ]),
     public_include_dirs = RelPaths([ "include" ]),
     private_include_dirs = RelPaths([ "src" ]),

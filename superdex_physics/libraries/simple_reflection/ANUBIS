@@ -1,7 +1,7 @@
 cc_static_library(
     name = "simple_reflection",
     lang = "cpp",
-    srcs = RelPaths([ "src/simple_reflection.cpp" ]),
+    srcs = RelPaths([ "src/simple_reflection.cpp", "src/simple_reflection_console.cpp" ]),
     deps = Targets([ "//superdex_physics/libraries/mochi/third_party/picojson:picojson", ":cityhash" ]),
     public_include_dirs = RelPaths([
         "include",
@@ -30,7 +30,7 @@ cc_static_library(
     public_headers = glob([
         "include/**/*.h*",
     ]),
-    private_headers = [],
+    private_headers = glob([ "src/**/*.h*" ]),
 )
 
 cc_static_library(
@@ -55,7 +55,13 @@ cc_static_library(
 cc_binary(
     name = "simple_reflection_test",
     lang = "cpp",
-    srcs = RelPaths([ "test/simple_reflection_test.cpp", "test/type_definitions.cpp" ]),
+    srcs = RelPaths([
+        "test/simple_reflection_test.cpp",
+        "test/simple_reflection_console_test.cpp",
+        "test/simple_reflection_method_test.cpp",
+        "test/simple_reflection_property_test.cpp",
+        "test/type_definitions.cpp",
+    ]),
     deps = Targets([
         "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main",
         ":simple_reflection",

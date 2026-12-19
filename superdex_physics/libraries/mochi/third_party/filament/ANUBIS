@@ -19,7 +19,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/iblprefilter_materials.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "libs/iblprefilter/src/buck_generated/generated/resources/iblprefilter_materials.bin" ]),
+    private_headers = RelPaths([ "libs/iblprefilter/src/prebuilt/generated/resources/iblprefilter_materials.bin" ]),
 )
 
 cc_static_library(
@@ -28,7 +28,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/bloom.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/bloom.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/bloom.bin" ]),
 )
 
 cc_static_library(
@@ -37,7 +37,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/colorGrading.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/colorGrading.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/colorGrading.bin" ]),
 )
 
 cc_static_library(
@@ -46,7 +46,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/dfg.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/dfg.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/dfg.bin" ]),
 )
 
 cc_static_library(
@@ -55,7 +55,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/dof.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/dof.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/dof.bin" ]),
 )
 
 cc_static_library(
@@ -64,7 +64,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/evsm.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/evsm.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/evsm.bin" ]),
 )
 
 cc_static_library(
@@ -73,7 +73,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/flare.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/flare.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/flare.bin" ]),
 )
 
 cc_static_library(
@@ -82,7 +82,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/fog.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/fog.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/fog.bin" ]),
 )
 
 cc_static_library(
@@ -91,7 +91,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/fsr.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/fsr.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/fsr.bin" ]),
 )
 
 cc_static_library(
@@ -100,7 +100,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/fxaa.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/fxaa.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/fxaa.bin" ]),
 )
 
 cc_static_library(
@@ -109,7 +109,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/materials.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/materials.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/materials.bin" ]),
 )
 
 cc_static_library(
@@ -118,7 +118,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/sgsr.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/sgsr.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/sgsr.bin" ]),
 )
 
 cc_static_library(
@@ -127,7 +127,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/ssao.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/ssao.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/ssao.bin" ]),
 )
 
 cc_static_library(
@@ -136,7 +136,7 @@ cc_static_library(
     srcs = RelPaths([ "anubis_files/resources/taa.c" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     # The file the source #embeds.
-    private_headers = RelPaths([ "filament/src/buck_generated/generated/resources/taa.bin" ]),
+    private_headers = RelPaths([ "filament/src/prebuilt/generated/resources/taa.bin" ]),
 )
 
 cc_static_library(
@@ -269,7 +269,7 @@ cc_static_library(
     ]),
     private_include_dirs = RelPaths([
         "filament/include",
-        "filament/src/buck_generated",
+        "filament/src/prebuilt",
         "filament/src",
         "filament/backend/src",
     ]),
@@ -1176,7 +1176,7 @@ cc_static_library(
         "filament/include",
     ]),
     private_include_dirs = RelPaths([
-        "filament/src/buck_generated",
+        "filament/src/prebuilt",
         "filament/src",
     ]),
     private_defines = select(
@@ -1263,7 +1263,7 @@ cc_static_library(
         "libs/iblprefilter/include",
     ]),
     private_include_dirs = RelPaths([
-        "libs/iblprefilter/src/buck_generated",
+        "libs/iblprefilter/src/prebuilt",
         "libs/iblprefilter/src",
     ]),
     private_defines = select(
@@ -1494,7 +1494,7 @@ cc_static_library(
         "GLTFIO_DRACO_SUPPORTED=1",
     ],
     private_include_dirs = RelPaths([
-        "libs/gltfio/src/buck_generated/generated",
+        "libs/gltfio/src/prebuilt/generated",
     ]),
     private_defines = select(
         (target_platform) => {
@@ -2166,13 +2166,13 @@ cc_static_library(
     name = "uberarchive",
     lang = "c",
     srcs = RelPaths([ "anubis_files/resources/uberarchive.c" ]),
-    public_include_dirs = RelPaths([ "libs/gltfio/src/buck_generated/generated" ]),
+    public_include_dirs = RelPaths([ "libs/gltfio/src/prebuilt/generated" ]),
     private_compiler_flags = [ "-std=c23", "-w" ],
     public_headers = glob([
-        "libs/gltfio/src/buck_generated/generated/**/*.h*",
+        "libs/gltfio/src/prebuilt/generated/**/*.h*",
     ]),
     # The file the source #embeds.
-    private_headers = RelPaths([ "libs/gltfio/src/buck_generated/generated/materials/uberarchive.bin" ]),
+    private_headers = RelPaths([ "libs/gltfio/src/prebuilt/generated/materials/uberarchive.bin" ]),
 )
 
 cc_static_library(

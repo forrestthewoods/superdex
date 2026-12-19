@@ -2,5 +2,5 @@
    C23 #embed of the checked-in prebuilt material package. */
 #include <stdint.h>
 const uint8_t UBERARCHIVE_PACKAGE[] = {
-#embed "../../libs/gltfio/src/buck_generated/generated/materials/uberarchive.bin"
+#embed "../../libs/gltfio/src/prebuilt/generated/materials/uberarchive.bin"
 };
