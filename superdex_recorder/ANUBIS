@@ -1,0 +1,163 @@
+# superdex_recorder, as superdex_recorder/CMakeLists.txt builds it: Rerun
+# recording, frame banks and the episode reader, with the Rerun SDK, Arrow and
+# LZ4 from toolchains/third_party.
+
+cc_static_library(
+    name = "superdex_recorder_core",
+    lang = "cpp",
+    srcs = RelPaths([
+        "src/chunk_writer.cpp",
+        "src/link_kinematics.cpp",
+        "src/series.cpp",
+        "src/recorder.cpp",
+        "src/render_models.cpp",
+        "src/source_recorder.cpp",
+    ]),
+    deps = Targets([ "//superdex_physics/libraries/mochi/mochi_core:mochi_core", "//toolchains/third_party:rerun_sdk" ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h" ]),
+)
+
+# Frame banks and restoring frames from them, with no recording reader or writer.
+cc_static_library(
+    name = "superdex_recorder_banks",
+    lang = "cpp",
+    srcs = RelPaths([ "src/episode_restorer.cpp", "src/frame_bank.cpp" ]),
+    deps = Targets([ "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics" ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    # Frame banks are written with Mochi reflection, as BUCK's Mochi macros enable it.
+    private_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h" ]),
+)
+
+# Reads episodes without Rerun: it needs only Arrow and LZ4.
+cc_static_library(
+    name = "superdex_recorder_reader",
+    lang = "cpp",
+    srcs = RelPaths([ "src/episode_reader.cpp", "src/rrd_chunks.cpp" ]),
+    deps = Targets([ "//superdex_physics/libraries/mochi/mochi_core:mochi_core", "//toolchains/third_party:arrow", "//toolchains/third_party:lz4" ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h" ]),
+)
+
+cc_static_library(
+    name = "superdex_recorder_physics",
+    lang = "cpp",
+    srcs = RelPaths([
+        "src/contact_collector.cpp",
+        "src/episode_bank_reader.cpp",
+        "src/physics_recorder.cpp",
+    ]),
+    deps = Targets([
+        ":superdex_recorder_banks",
+        ":superdex_recorder_core",
+        ":superdex_recorder_reader",
+        "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics",
+    ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h" ]),
+)
+
+cc_static_library(
+    name = "superdex_recorder_robotics",
+    lang = "cpp",
+    srcs = RelPaths([
+        "src/robot_shadow.cpp",
+        "src/robotics_recorder.cpp",
+        "src/skeleton_shadow.cpp",
+    ]),
+    deps = Targets([ ":superdex_recorder_core", "//superdex_robotics:superdex_robotics" ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h" ]),
+)
+
+# Everything (CMake's INTERFACE target superdex_recorder).
+cc_static_library(
+    name = "superdex_recorder",
+    lang = "cpp",
+    srcs = [],
+    deps = Targets([
+        ":superdex_recorder_physics",
+        ":superdex_recorder_reader",
+        ":superdex_recorder_robotics",
+    ]),
+    public_defines = [ "SUPERDEX_RECORDER_WITH_ROBOTICS=1" ],
+)
+
+# Tests. superdex_recorder_reader_test needs
+# SUPERDEX_PREVIOUS_RERUN_EPISODE=superdex_recorder/test/fixtures/previous_rerun_episode.rrd
+# (CTest sets it).
+cc_binary(
+    name = "superdex_recorder_core_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/superdex_recorder_test.cpp" ]),
+    deps = Targets([ ":superdex_recorder_core", "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main" ]),
+    include_dirs = RelPaths([ "src" ]),
+    headers = glob([ "src/*.h" ]),
+)
+
+cc_binary(
+    name = "superdex_recorder_physics_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/physics_recorder_test.cpp" ]),
+    deps = Targets([ ":superdex_recorder_physics", "//superdex_physics:headers", "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main" ]),
+)
+
+cc_binary(
+    name = "superdex_recorder_restorer_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/episode_restorer_golden_test.cpp", "test/episode_restorer_test.cpp" ]),
+    deps = Targets([ ":superdex_recorder_physics", "//superdex_physics:headers", "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main" ]),
+)
+
+cc_binary(
+    name = "superdex_recorder_frame_bank_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/frame_bank_test.cpp" ]),
+    deps = Targets([ ":superdex_recorder_banks", "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main" ]),
+)
+
+cc_binary(
+    name = "superdex_recorder_frames_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/episode_restorer_frames_test.cpp" ]),
+    deps = Targets([ ":superdex_recorder_banks", "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main" ]),
+)
+
+cc_binary(
+    name = "superdex_recorder_reader_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/episode_reader_test.cpp" ]),
+    deps = Targets([ ":superdex_recorder_core", ":superdex_recorder_reader", "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main" ]),
+)
+
+cc_binary(
+    name = "superdex_recorder_robotics_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/robotics_recorder_test.cpp" ]),
+    deps = Targets([ ":superdex_recorder_robotics", "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main" ]),
+)
+
+cc_binary(
+    name = "superdex_recorder_frame_bank_recording_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/frame_bank_recording_test.cpp" ]),
+    deps = Targets([ ":superdex_recorder_physics", ":superdex_recorder_robotics", "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main" ]),
+)
+
+cc_binary(
+    name = "superdex_recorder_render_models_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test/render_models_test.cpp" ]),
+    deps = Targets([
+        ":superdex_recorder_physics",
+        ":superdex_recorder_reader",
+        ":superdex_recorder_robotics",
+        "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main",
+    ]),
+)
