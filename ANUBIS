@@ -49,6 +49,29 @@ py_package(
 
 # superdex_physics_debugger/pyproject.toml
 py_package(
+    name = "recorder",
+    native_dir = "superdex/recorder/_native",
+    targets = Targets([ "//superdex_recorder:superdex_recorder_py" ]),
+    deps = Targets([ ":robotics" ]),
+)
+
+py_package(
+    name = "recorder_fp64",
+    native_dir = "superdex_recorder_fp64/_native",
+    targets = Targets([ "//superdex_recorder:superdex_recorder_py" ]),
+    deps = Targets([ ":robotics_fp64" ]),
+    mode_vars = { precision = "double" },
+)
+
+# Single precision only (superdex_lab/pyproject.toml).
+py_package(
+    name = "lab",
+    native_dir = "superdex/lab/_native",
+    targets = Targets([ "//superdex_lab:superdex_lab_py" ]),
+    deps = Targets([ ":robotics" ]),
+)
+
+py_package(
     name = "physics_debugger",
     native_dir = "superdex_physics_debugger/_native",
     targets = Targets([ "//superdex_physics/libraries/mochi/mochi_debugger:mochi_debugger" ]),
@@ -68,7 +91,7 @@ py_package(
     targets = Targets([ "//superdex_physics/libraries/mochi/superdex_mesh_cli:superdex_mesh_cli" ]),
 )
 
-# Wheels: `anubis build -m //mode:linux_release_static -m //mode:win_release -t //:physics_wheel`.
+# Wheels: `anubis build -m //mode:linux_release -m //mode:win_release -t //:physics_wheel`.
 # hatchling (pinned by Anubis) makes the Python part from `srcs`; Anubis adds
 # the package's native files and the platform tag.
 py_wheel(
@@ -112,6 +135,36 @@ py_wheel(
 )
 
 py_wheel(
+    name = "recorder_wheel",
+    package = Target(":recorder"),
+    project = RelPath("superdex_recorder/wheels/superdex-recorder"),
+    srcs = glob(
+        includes = [ "superdex_recorder/wheels/superdex-recorder/README.md", "superdex_recorder/wheels/superdex-recorder/LICENSE", "superdex_recorder/wheels/superdex-recorder/thirdparty_licenses/**/*", "superdex_recorder/superdex/**/*" ],
+        excludes = [ "**/__pycache__/**" ],
+    ),
+)
+
+py_wheel(
+    name = "recorder_fp64_wheel",
+    package = Target(":recorder_fp64"),
+    project = RelPath("superdex_recorder/wheels/superdex-recorder-fp64"),
+    srcs = glob(
+        includes = [ "superdex_recorder/wheels/superdex-recorder-fp64/README.md", "superdex_recorder/wheels/superdex-recorder-fp64/LICENSE", "superdex_recorder/wheels/superdex-recorder-fp64/thirdparty_licenses/**/*", "superdex_recorder/wheels/superdex-recorder-fp64/superdex_recorder_fp64/**/*" ],
+        excludes = [ "**/__pycache__/**" ],
+    ),
+)
+
+py_wheel(
+    name = "lab_wheel",
+    package = Target(":lab"),
+    project = RelPath("superdex_lab"),
+    srcs = glob(
+        includes = [ "superdex_lab/README.md", "superdex_lab/LICENSE", "superdex_lab/thirdparty_licenses/**/*", "superdex_lab/superdex/**/*", "superdex_lab/runtime/tools/*.py" ],
+        excludes = [ "**/__pycache__/**", "**/internal/**" ],
+    ),
+)
+
+py_wheel(
     name = "physics_debugger_wheel",
     package = Target(":physics_debugger"),
     project = RelPath("superdex_physics_debugger"),
@@ -148,7 +201,7 @@ py_wheel(
 py_env(
     name = "venv",
     project = RelPath("."),
-    packages = Targets([ ":physics", ":robotics" ]),
+    packages = Targets([ ":physics", ":robotics", ":recorder", ":lab" ]),
     sync_args = [ "--extra", "core" ],
 )
 
@@ -157,6 +210,6 @@ py_env(
 py_env(
     name = "venv_full",
     project = RelPath("."),
-    packages = Targets([ ":physics", ":robotics", ":physics_fp64", ":robotics_fp64", ":physics_debugger", ":studio", ":mesh_cli" ]),
+    packages = Targets([ ":physics", ":robotics", ":recorder", ":lab", ":physics_fp64", ":robotics_fp64", ":recorder_fp64", ":physics_debugger", ":studio", ":mesh_cli" ]),
     sync_args = [ "--extra", "fp64", "--extra", "gui" ],
 )

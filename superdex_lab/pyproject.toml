@@ -69,6 +69,11 @@ managed = false
 packages = ["superdex"]
 exclude = ["**/internal/**", "**/__pycache__/**"]
 
+# What CMake installs into the package (CMakeLists.txt, SKBUILD_PLATLIB_DIR).
+[tool.hatch.build.targets.wheel.force-include]
+"runtime/tools/export_mlp.py" = "superdex/lab/artifacts/export_mlp.py"
+"runtime/tools/near_limit_goals.py" = "superdex/lab/tools/near_limit_goals.py"
+
 # Plain Python packaging. Anubis builds the native code (py_package in //ANUBIS):
 # `anubis run` copies it into .venv, py_wheel targets add it to the wheel.
 
