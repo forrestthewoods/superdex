@@ -1,0 +1,10 @@
+# Header-only: include dir for dependents.
+cc_static_library(
+    name = "headers",
+    lang = "cpp",
+    srcs = [],
+    public_include_dirs = RelPaths([ "include" ]),
+    public_headers = glob([
+        "include/**/*.h*",
+    ]),
+)

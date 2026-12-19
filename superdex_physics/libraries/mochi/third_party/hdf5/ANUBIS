@@ -1,0 +1,112 @@
+# HDF5 1.14 (C library, C++ wrappers and high-level APIs), static.
+#
+# HDF5's CMake configure step generates H5pubconf.h by probing the target.
+# Anubis has no configure step, so the results are checked in per target
+# platform under anubis_files/<platform>/, plus a fixed anubis_files/H5build_settings.c.
+# Feature set matches superdex's CMake build: no MPI, threads, Fortran,
+# subfiling or S3; deflate via //.../third_party/zlib.
+
+cc_static_library(
+    name = "hdf5",
+    lang = "c",
+    srcs = glob([ "src/*.c" ]) + RelPaths([ "anubis_files/H5build_settings.c" ]),
+    deps = Targets([ "//superdex_physics/libraries/mochi/third_party/zlib:zlib" ]),
+    public_include_dirs = RelPaths([ "src", "src/H5FDsubfiling" ]) + select(
+        (target_platform) => {
+            (linux) = RelPaths([ "anubis_files/linux" ]),
+            (windows) = RelPaths([ "anubis_files/windows" ]),
+        }
+    ),
+    public_defines = select(
+        (target_platform) => {
+            (linux) = [
+                "_FILE_OFFSET_BITS=64",
+                "_LARGEFILE_SOURCE",
+                "_POSIX_C_SOURCE=200809L",
+            ],
+            (windows) = [],
+        }
+    ),
+    public_libraries = select(
+        (target_platform) => {
+            (windows) = [ "ws2_32.lib", "shlwapi.lib" ],
+            default = [],
+        }
+    ),
+    # HDF5's configure adds _GNU_SOURCE on Linux (vasprintf, realpath,
+    # tm_gmtoff). Stated here, not left to the toolchain, so the CMake
+    # export gets it too.
+    private_defines = select(
+        (target_platform) => {
+            (linux) = [ "_GNU_SOURCE" ],
+            default = [],
+        }
+    ),
+    private_compiler_flags = [ "-std=gnu99", "-w" ],
+    public_headers = glob([
+        "anubis_files/linux/**/*.h*",
+        "anubis_files/windows/**/*.h*",
+        "src/**/*.h*",
+    ]),
+    private_headers = glob([
+        "anubis_files/**/*.h*",
+        "src/**/*.h*",
+    ]),
+)
+
+cc_static_library(
+    name = "hdf5_hl",
+    lang = "c",
+    srcs = glob([ "hl/src/*.c" ]),
+    deps = Targets([ ":hdf5" ]),
+    public_include_dirs = RelPaths([ "hl/src" ]),
+    private_compiler_flags = [ "-std=gnu99", "-w" ],
+    public_headers = glob([
+        "hl/src/**/*.h*",
+    ]),
+    private_headers = glob([
+        "hl/src/**/*.h*",
+    ]),
+)
+
+cc_static_library(
+    name = "hdf5_cpp",
+    lang = "cpp",
+    srcs = glob([ "c++/src/*.cpp" ]),
+    deps = Targets([ ":hdf5" ]),
+    public_include_dirs = RelPaths([ "c++/src" ]),
+    # HDF5 asks for C++11; the MSVC STL needs at least C++14.
+    private_compiler_flags = [ "-w" ] + select(
+        (target_platform) => {
+            (windows) = [ "-std=c++14" ],
+            default = [ "-std=c++11" ],
+        }
+    ),
+    public_headers = glob([
+        "c++/src/**/*.h*",
+    ]),
+    private_headers = glob([
+        "c++/src/**/*.h*",
+    ]),
+)
+
+cc_static_library(
+    name = "hdf5_hl_cpp",
+    lang = "cpp",
+    srcs = glob([ "hl/c++/src/*.cpp" ]),
+    deps = Targets([ ":hdf5_cpp", ":hdf5_hl" ]),
+    public_include_dirs = RelPaths([ "hl/c++/src" ]),
+    # HDF5 asks for C++11; the MSVC STL needs at least C++14.
+    private_compiler_flags = [ "-w" ] + select(
+        (target_platform) => {
+            (windows) = [ "-std=c++14" ],
+            default = [ "-std=c++11" ],
+        }
+    ),
+    public_headers = glob([
+        "hl/c++/src/**/*.h*",
+    ]),
+    private_headers = glob([
+        "hl/c++/src/**/*.h*",
+    ]),
+)
