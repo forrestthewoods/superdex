@@ -161,3 +161,16 @@ cc_binary(
         "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main",
     ]),
 )
+
+# superdex_recorder_banks over mochi_physics_shared, for superdex_lab_py
+# (CMake links the banks into it in a MOCHI_BUILD_SHARED build).
+cc_static_library(
+    name = "superdex_recorder_banks_shared",
+    lang = "cpp",
+    srcs = RelPaths([ "src/episode_restorer.cpp", "src/frame_bank.cpp" ]),
+    deps = Targets([ "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics_shared" ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    private_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h" ]),
+)
