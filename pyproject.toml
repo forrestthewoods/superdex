@@ -74,26 +74,10 @@ py-modules = []
 # project or install source-build tooling unless it is explicitly requested.
 package = false
 
-# The native distributions share one CMake build tree (see `build-dir` in each of their
-# pyproject.toml files) and ninja takes no lock on a build directory. uv builds distributions
-# concurrently by default -- including ones that depend on each other, because a runtime
-# dependency orders installs, not builds -- so without this two of them configure into the
-# same tree at once and it fails, typically on a half-written `.skbuild-info.json`.
-#
-# This costs no wall time. Each build still uses every core, and going one at a time is what
-# lets a later distribution reuse the objects an earlier one just built.
+# The native distributions are plain hatchling projects; Anubis builds their native code
+# (py_env in //ANUBIS copies it into .venv). Each Anubis build already uses every core,
+# so going one at a time costs no wall time.
 concurrent-builds = 1
-no-build-isolation-package = [
-    "superdex-mesh-cli",
-    "superdex-physics",
-    "superdex-physics-debugger",
-    "superdex-physics-fp64",
-    "superdex-recorder",
-    "superdex-recorder-fp64",
-    "superdex-robotics",
-    "superdex-robotics-fp64",
-    "superdex-studio",
-]
 
 [tool.uv.sources]
 # Source builds are explicit root-project extras. The component projects are unmanaged

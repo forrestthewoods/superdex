@@ -1,0 +1,38 @@
+# nanobind's static library (CMake nanobind-static, built by
+# nanobind_add_module): every SuperDex extension and mochi_pybind_core link
+# their own copy; modules built with NB_DOMAIN=mochi share one nb_internals.
+cc_static_library(
+    name = "nanobind",
+    lang = "cpp",
+    srcs = RelPaths([
+        "src/nb_internals.cpp",
+        "src/nb_func.cpp",
+        "src/nb_type.cpp",
+        "src/nb_enum.cpp",
+        "src/nb_ndarray.cpp",
+        "src/nb_static_property.cpp",
+        "src/common.cpp",
+        "src/error.cpp",
+        "src/trampoline.cpp",
+        "src/implicit.cpp",
+    ]),
+    deps = Targets([ "//toolchains:python_headers" ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    private_include_dirs = RelPaths([ "ext/robin_map/include" ]),
+    private_defines = select(
+        (build_type) => {
+            # Release builds leave out nanobind's detailed assertion messages.
+            (release) = [ "NB_COMPACT_ASSERTIONS" ],
+            default = [],
+        }
+    ),
+    private_compiler_flags = [ "-std=gnu++20" ] + select(
+        (target_platform) => {
+            (windows) = [ "-D_CRT_SECURE_NO_WARNINGS" ],
+            # Type punning in Python code; nanobind_set_visibility.
+            default = [ "-fno-strict-aliasing", "-fvisibility=hidden" ],
+        }
+    ),
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h", "ext/robin_map/include/**/*.h" ]),
+)
