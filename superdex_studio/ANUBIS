@@ -1,6 +1,6 @@
 # superdex_studio: the GUI app. Run-time helpers (superdex_mesh_cli, the
-# debugger) are separate executables and not built here. Built without the
-# recorder (CMake SUPERDEX_BUILD_RECORDER=OFF): no IK recording playback.
+# debugger) are separate executables and not built here. Built with the
+# recorder (CMake SUPERDEX_BUILD_RECORDER=ON): IK recording playback.
 # CMake splits src/meshing/ into superdex_studio_processing; one library here.
 cc_static_library(
     name = "superdex_studio_static",
@@ -21,9 +21,9 @@ cc_static_library(
         "//superdex_asset_tuner:superdex_asset_tuner_static",
         "//superdex_robotics:superdex_robotics",
         "//superdex_studio/third_party/imguizmo:imguizmo",
+        "//superdex_recorder:superdex_recorder_reader",
     ]),
     public_include_dirs = RelPaths([ "src", "third_party" ]),
-    public_defines = [ "SUPERDEX_STUDIO_RECORDING_PLAYBACK=0" ],
     private_include_dirs = RelPaths([ "." ]),
     private_defines = [
         "FILAMENT_DISABLE_MATOPT=0",
@@ -70,8 +70,7 @@ cc_binary(
     ]),
 )
 
-# CMake's superdex_studio_<name>_test (MOCHI_BUILD_TESTS); ik_recording_player
-# needs the recorder.
+# CMake's superdex_studio_<name>_test (MOCHI_BUILD_TESTS).
 ik_test_deps = Targets([
     "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
     "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics",
@@ -104,6 +103,22 @@ cc_binary(
         "test/ik_design_session_test.cpp",
     ]),
     deps = ik_test_deps,
+    include_dirs = RelPaths([ "src" ]),
+    compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    headers = ik_test_headers,
+)
+
+cc_binary(
+    name = "superdex_studio_ik_recording_player_test",
+    lang = "cpp",
+    srcs = RelPaths([
+        "test/ik_recording_player_test.cpp",
+        "src/simulation/ik_recording_player.cpp",
+    ]),
+    deps = ik_test_deps + Targets([
+        "//superdex_recorder:superdex_recorder_core",
+        "//superdex_recorder:superdex_recorder_reader",
+    ]),
     include_dirs = RelPaths([ "src" ]),
     compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
     headers = ik_test_headers,
