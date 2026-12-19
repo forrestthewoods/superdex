@@ -333,3 +333,36 @@ provider   = "git"
 [toolchain.options]
 repo   = "https://github.com/ros/console_bridge.git"
 commit = "0828d846f2d4940b4e2b5075c6c724991d0cd308"   # tag 1.0.2
+
+# === superdex_recorder third-party sources =================================
+# Same pins as superdex_recorder/CMakeLists.txt (FetchContent) and the Rerun
+# SDK's download_and_build_arrow.cmake. Built by toolchains/third_party/ANUBIS.
+# The Rerun C++ SDK: C++ sources plus prebuilt rerun_c static libraries.
+[[toolchain]]
+name       = "rerun_sdk"
+deploy_dir = "third_party/rerun_sdk"
+provider   = "url"
+[toolchain.options]
+url          = "https://github.com/rerun-io/rerun/releases/download/0.40.0/rerun_cpp_sdk.zip"
+archive      = "zip"
+strip_prefix = "rerun_cpp_sdk"
+sha256       = "f73f74087dd664b374c597104ab0f6962cd5c18c65a47b615bf8b7b5b675713a"
+
+# Arrow C++ 18.0.0, the version the Rerun SDK 0.40 builds.
+[[toolchain]]
+name       = "arrow"
+deploy_dir = "third_party/arrow"
+provider   = "url"
+[toolchain.options]
+url          = "https://github.com/apache/arrow/releases/download/apache-arrow-18.0.0/apache-arrow-18.0.0.tar.gz"
+strip_prefix = "apache-arrow-18.0.0/cpp"
+sha256       = "abcf1934cd0cdddd33664e9f2d9a251d6c55239d1122ad0ed223b13a583c82a9"
+
+[[toolchain]]
+name       = "lz4"
+deploy_dir = "third_party/lz4"
+provider   = "git"
+[toolchain.options]
+repo         = "https://github.com/lz4/lz4.git"
+commit       = "5ff839680134437dbf4678f3d0c7b371d84f4964"   # tag v1.9.4
+strip_prefix = "lib"

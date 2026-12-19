@@ -49,3 +49,4 @@ __pycache__
 !/toolchains/third_party/glibc_shim/
 !/toolchains/third_party/occt_generated/
 !/toolchains/third_party/pinocchio_generated/
+!/toolchains/third_party/arrow_generated/
