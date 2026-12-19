@@ -9,9 +9,10 @@ cc_static_library(
     public_headers = glob([
         "googletest/include/**/*.h*",
     ]),
-    private_headers = glob([
-        "googletest/**/*.h*",
-    ]),
+    private_headers = glob(
+        includes = [ "googletest/**/*.h*", "googletest/src/*.cc" ],
+        excludes = [ "googletest/src/gtest-all.cc" ],
+    ),
 )
 
 cc_static_library(

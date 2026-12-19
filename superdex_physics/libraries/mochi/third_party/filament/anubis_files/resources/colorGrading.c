@@ -2,5 +2,5 @@
    C23 #embed of the checked-in prebuilt material package. */
 #include <stdint.h>
 const uint8_t COLORGRADING_PACKAGE[] = {
-#embed "../../filament/src/buck_generated/generated/resources/colorGrading.bin"
+#embed "../../filament/src/prebuilt/generated/resources/colorGrading.bin"
 };

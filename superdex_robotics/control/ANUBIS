@@ -1,0 +1,127 @@
+# superdex_control, as superdex_robotics/control/CMakeLists.txt builds it
+# inside SuperDex (not standalone): static, with OSQP and Ruckig compiled in,
+# Pinocchio from toolchains/third_party, and Mochi's compiler options (taken
+# from mochi_core's public flags), since superdex_robotics shares its Eigen and
+# Pinocchio types.
+
+hidden_visibility = select(
+    (target_platform) => {
+        (windows) = [],
+        default = [ "-fvisibility=hidden", "-fno-semantic-interposition" ],
+    }
+)
+
+cc_static_library(
+    name = "superdex_control",
+    lang = "cpp",
+    srcs = glob(
+        includes = [ "src/*.cpp" ],
+        excludes = [ "src/shared_memory_region.cpp" ],
+    ) + select(
+        (target_platform) => {
+            (linux) = RelPaths([ "src/shared_memory_region.cpp" ]),
+            default = [],
+        }
+    ),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
+        "//superdex_physics/libraries/mochi/third_party/eigen:eigen",
+        "//toolchains/third_party:pinocchio",
+        ":nlohmann_json",
+        ":osqp",
+        ":ruckig",
+    ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    # CMake's ${CMAKE_DL_LIBS}: the Linux toolchain links libdl already.
+    private_compiler_flags = hidden_visibility,
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h" ]),
+)
+
+cc_static_library(
+    name = "osqp",
+    lang = "c",
+    srcs = RelPaths([
+        "third_party/osqp/lin_sys/direct/pardiso/pardiso_interface.c",
+        "third_party/osqp/lin_sys/direct/pardiso/pardiso_loader.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/SuiteSparse_config.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_1.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_2.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_aat.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_control.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_defaults.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_info.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_order.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_post_tree.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_postorder.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_preprocess.c",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/src/amd_valid.c",
+        "third_party/osqp/lin_sys/direct/qdldl/qdldl_interface.c",
+        "third_party/osqp/lin_sys/direct/qdldl/qdldl_sources/src/qdldl.c",
+        "third_party/osqp/lin_sys/lib_handler.c",
+        "third_party/osqp/src/auxil.c",
+        "third_party/osqp/src/cs.c",
+        "third_party/osqp/src/ctrlc.c",
+        "third_party/osqp/src/error.c",
+        "third_party/osqp/src/kkt.c",
+        "third_party/osqp/src/lin_alg.c",
+        "third_party/osqp/src/lin_sys.c",
+        "third_party/osqp/src/osqp.c",
+        "third_party/osqp/src/polish.c",
+        "third_party/osqp/src/proj.c",
+        "third_party/osqp/src/scaling.c",
+        "third_party/osqp/src/util.c",
+    ]),
+    public_include_dirs = RelPaths([ "third_party/osqp/include" ]),
+    public_defines = [ "OSQP_DISABLE_CTRLC", "OSQP_DISABLE_PROFILING" ],
+    private_include_dirs = RelPaths([
+        "third_party/osqp/lin_sys",
+        "third_party/osqp/lin_sys/direct/qdldl",
+        "third_party/osqp/lin_sys/direct/qdldl/amd/include",
+        "third_party/osqp/lin_sys/direct/qdldl/qdldl_sources/include",
+        "third_party/osqp/lin_sys/direct/pardiso",
+    ]),
+    # CMake defines OSQP_VERSION="0.0.0", include/version.h's default.
+    private_compiler_flags = [ "-w", "-Wno-implicit-function-declaration" ] + hidden_visibility,
+    public_headers = glob([ "third_party/osqp/include/**/*.h" ]),
+    private_headers = glob([ "third_party/osqp/lin_sys/**/*.h" ]),
+)
+
+cc_static_library(
+    name = "ruckig",
+    lang = "cpp",
+    srcs = glob(
+        includes = [ "third_party/ruckig/src/ruckig/*.cpp" ],
+        excludes = [ "third_party/ruckig/src/ruckig/cloud_client.cpp" ],
+    ),
+    deps = Targets([ "//superdex_physics/libraries/mochi/mochi_core:mochi_core" ]),
+    public_include_dirs = RelPaths([ "third_party/ruckig/include" ]),
+    public_defines = select(
+        (target_platform) => {
+            # Ruckig uses M_PI.
+            (windows) = [ "_USE_MATH_DEFINES" ],
+            default = [],
+        }
+    ),
+    private_compiler_flags = [ "-w" ] + hidden_visibility,
+    public_headers = glob([ "third_party/ruckig/include/**/*.h*" ]),
+)
+
+cc_static_library(
+    name = "nlohmann_json",
+    lang = "cpp",
+    srcs = [],
+    public_include_dirs = RelPaths([ "third_party/nlohmann_json/include" ]),
+    public_headers = glob([ "third_party/nlohmann_json/include/**/*.hpp" ]),
+)
+
+cc_binary(
+    name = "superdex_control_test",
+    lang = "cpp",
+    srcs = glob([ "test/*.cpp" ]),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main",
+        ":superdex_control",
+    ]),
+    headers = glob([ "test/*.h" ]),
+)

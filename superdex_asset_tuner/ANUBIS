@@ -1,0 +1,46 @@
+# superdex_asset_tuner, as superdex_asset_tuner/CMakeLists.txt builds it
+# without the recorder (SUPERDEX_BUILD_RECORDER=OFF): sim.rrd recording is
+# compiled out (sim_recording_unsupported.cpp).
+
+cc_static_library(
+    name = "superdex_asset_tuner_static",
+    lang = "cpp",
+    srcs = glob(
+        includes = [ "src/*.cpp" ],
+        excludes = [ "src/cli_main.cpp", "src/sim_recording.cpp" ],
+    ),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
+        "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics",
+        "//superdex_robotics:superdex_robotics",
+    ]),
+    public_include_dirs = RelPaths([ "include" ]),
+    private_include_dirs = RelPaths([ "src" ]),
+    private_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    public_headers = glob([ "include/**/*.h" ]),
+    private_headers = glob([ "src/*.h" ]),
+)
+
+cc_binary(
+    name = "superdex_asset_tuner",
+    lang = "cpp",
+    srcs = RelPaths([ "src/cli_main.cpp" ]),
+    deps = Targets([ ":superdex_asset_tuner_static" ]),
+    compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
+)
+
+# Needs MOCHI_ASSETS_PATH=<superdex>/assets at run time (CMake sets it via CTest).
+cc_binary(
+    name = "superdex_asset_tuner_test",
+    lang = "cpp",
+    srcs = glob([ "test/*.cpp" ]),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main",
+        "//superdex_physics/libraries/mochi/third_party/picojson:picojson",
+        "//superdex_robotics:superdex_robotics",
+        ":superdex_asset_tuner_static",
+    ]),
+    include_dirs = RelPaths([ "test" ]),
+    compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    headers = glob([ "test/*.h" ]),
+)
