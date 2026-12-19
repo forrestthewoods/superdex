@@ -1,0 +1,10 @@
+# Header-only: include dir for dependents.
+cc_static_library(
+    name = "happly",
+    lang = "cpp",
+    srcs = [],
+    public_include_dirs = RelPaths([ "." ]),
+    public_headers = glob([
+        "**/*.h*",
+    ]),
+)

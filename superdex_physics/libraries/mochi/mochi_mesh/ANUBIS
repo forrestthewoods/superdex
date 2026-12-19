@@ -1,0 +1,99 @@
+# mochi_mesh: the in-process side of the mesh tools. The heavy lifting runs
+# in superdex_mesh_cli (CGAL/OpenCascade), a separate executable spawned at
+# run time and not built here.
+cc_static_library(
+    name = "mochi_mesh",
+    lang = "cpp",
+    srcs = glob(
+        includes = [ "src/**/*.cpp", "src/**/*.c" ],
+        excludes = [ "**/internal/**" ],
+    ),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
+        ":mochi_mesh_protocol_private",
+    ]),
+    public_include_dirs = RelPaths([ "include", "protocol/public" ]),
+    private_include_dirs = RelPaths([ "src" ]),
+    private_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    public_headers = glob([
+        "include/**/*.h*",
+        "protocol/public/**/*.h*",
+    ]),
+    private_headers = glob([
+        "src/**/*.h*",
+    ]),
+)
+
+cc_static_library(
+    name = "mochi_mesh_protocol_private",
+    lang = "cpp",
+    srcs = glob([ "protocol/private/src/*.cpp" ]),
+    public_include_dirs = RelPaths([ "protocol/private", "protocol/public" ]),
+    private_compiler_flags = [ "-std=gnu++20" ],
+    public_headers = glob([
+        "protocol/private/**/*.h*",
+        "protocol/public/**/*.h*",
+    ]),
+    private_headers = [],
+)
+
+cc_binary(
+    name = "mochi_mesh_test",
+    lang = "cpp",
+    srcs = glob(
+        includes = [ "test/**/*.cpp", "test/**/*.c" ],
+        excludes = [ "**/internal/**" ],
+    ),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/third_party/googletest:gtest",
+        ":mochi_mesh",
+        ":mochi_mesh_protocol_private",
+    ]),
+    include_dirs = RelPaths([ "src", "test" ]),
+    compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    headers = glob([
+        "src/**/*.h*",
+        "test/**/*.h*",
+    ]),
+)
+
+cc_binary(
+    name = "mochi_mesh_protocol_test",
+    lang = "cpp",
+    srcs = glob([ "protocol/private/test/*.cpp" ]),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main",
+        ":mochi_mesh_protocol_private",
+    ]),
+    compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    compiler_flags = [ "-std=gnu++20" ],
+    headers = [],
+)
+
+cc_binary(
+    name = "mochi_mesh_cli_concurrency_helper",
+    lang = "cpp",
+    srcs = RelPaths([ "test_tools/concurrency/mesh_cli_concurrency_helper.cpp" ]),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
+        ":mochi_mesh_protocol_private",
+    ]),
+    compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    headers = [],
+)
+
+cc_binary(
+    name = "mochi_mesh_cli_concurrency_test",
+    lang = "cpp",
+    srcs = RelPaths([ "test_tools/concurrency/mesh_cli_client_concurrency_test.cpp" ]),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/third_party/googletest:gtest_main",
+        ":mochi_mesh",
+        ":mochi_mesh_protocol_private",
+    ]),
+    include_dirs = RelPaths([ "src" ]),
+    compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
+    headers = glob([
+        "src/**/*.h*",
+    ]),
+)
