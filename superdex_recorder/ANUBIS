@@ -174,3 +174,32 @@ cc_static_library(
     public_headers = glob([ "include/**/*.h" ]),
     private_headers = glob([ "src/*.h" ]),
 )
+
+# The superdex_recorder Python extension (pybind/CMakeLists.txt): the
+# recorder's sources compiled in, over the physics and robotics shared
+# libraries, like superdex_recorder_shared.
+py_extension(
+    name = "superdex_recorder_py",
+    module = select(
+        (precision) => {
+            (double) = "superdex_recorder_double",
+            default = "superdex_recorder",
+        }
+    ),
+    lang = "cpp",
+    srcs = glob([ "pybind/src/*.cpp", "src/*.cpp" ]),
+    deps = Targets([
+        "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
+        "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics_shared",
+        "//superdex_physics/libraries/mochi/mochi_physics:mochi_pybind_core",
+        "//superdex_physics/libraries/mochi/third_party/nanobind:nanobind",
+        "//superdex_physics/libraries/mochi:mochi_root",
+        "//superdex_robotics:superdex_robotics_shared",
+        "//toolchains/third_party:rerun_sdk",
+        "//toolchains/third_party:arrow",
+        "//toolchains/third_party:lz4",
+    ]),
+    private_include_dirs = RelPaths([ "include", "src" ]),
+    private_defines = [ "MOCHI_USE_REFLECTION=1", "NB_DOMAIN=mochi", "SUPERDEX_RECORDER_WITH_ROBOTICS=1" ],
+    private_headers = glob([ "include/**/*.h", "src/*.h" ]),
+)
