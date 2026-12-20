@@ -20,7 +20,7 @@ cc_static_library(
     ) + select(
         (target_platform) => {
             (linux) = RelPaths([ "src/shared_memory_region.cpp" ]),
-            default = [],
+            default = RelPaths([]),
         }
     ),
     deps = Targets([

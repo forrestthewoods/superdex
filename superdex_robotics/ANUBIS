@@ -104,9 +104,9 @@ py_extension(
     ),
     deps = Targets([
         "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
+        "//superdex_physics/libraries/mochi/third_party/nanobind:nanobind",
         "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics_shared",
         "//superdex_physics/libraries/mochi/mochi_physics:mochi_pybind_core",
-        "//superdex_physics/libraries/mochi/third_party/nanobind:nanobind",
         "//superdex_physics/libraries/mochi:mochi_root",
         ":superdex_robotics_shared",
     ]),

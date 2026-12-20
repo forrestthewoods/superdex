@@ -174,9 +174,13 @@ toolchain(
 
                 # windows
                 (windows, _, _, _) = [
+                    # What CMake defines for every Windows target (Pinocchio
+                    # tests `#if WIN32`, which windows.h defines empty).
                     # No UNICODE / WIN32_LEAN_AND_MEAN: superdex's CMake build
                     # doesn't set them globally, and Filament's win32 code
                     # assumes narrow TCHAR.
+                    "WIN32",
+                    "_WINDOWS",
                 ],
 
                 # linux
@@ -380,9 +384,13 @@ toolchain(
 
                 # windows
                 (windows, _, _, _) = [
+                    # What CMake defines for every Windows target (Pinocchio
+                    # tests `#if WIN32`, which windows.h defines empty).
                     # No UNICODE / WIN32_LEAN_AND_MEAN: superdex's CMake build
                     # doesn't set them globally, and Filament's win32 code
                     # assumes narrow TCHAR.
+                    "WIN32",
+                    "_WINDOWS",
                 ],
 
                 # linux
