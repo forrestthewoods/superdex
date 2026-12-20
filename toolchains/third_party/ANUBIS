@@ -5562,7 +5562,13 @@ cc_static_library(
         "arrow/src/arrow/**/*.cc",
         "arrow/src/arrow/**/*.inc",
     ]),
-    private_defines = [ "URI_STATIC_BUILD", "ARROW_WITH_BACKTRACE" ],
+    private_defines = [ "URI_STATIC_BUILD" ] + select(
+        (target_platform) => {
+            # Arrow's CMake finds backtrace() (execinfo.h) on Linux only.
+            (linux) = [ "ARROW_WITH_BACKTRACE" ],
+            default = [],
+        }
+    ),
     private_compiler_flags = [ "-w" ] + select(
         (target_platform) => {
             (windows) = [],
