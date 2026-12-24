@@ -38,6 +38,7 @@ default.profraw
 # Anubis
 /toolchains/*
 !/toolchains/ANUBIS
+!/toolchains/anubis_builtins/
 !/toolchains/third_party/
 /toolchains/third_party/*
 !/toolchains/third_party/ANUBIS
