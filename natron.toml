@@ -188,12 +188,12 @@ sha256  = "acfde570451cfdb8689fa159a138ee805ba4e241c466432750302c86254b0984"
 # === Linux system headers (X11 / xcb / GL) ==================================
 # Headers only, from pinned Debian trixie packages; nothing is installed on
 # the host. Link-time stand-ins for the libraries are .ifs stubs built by
-# Anubis (see anubis_files/sys). Linux hosts only (only Linux targets use them).
+# Anubis (see anubis_files/sys). Every host can cross-compile the Linux GUI
+# targets, so all hosts need these target headers.
 [[toolchain]]
 name       = "x11_headers"
 deploy_dir = "x11"
 provider   = "deb"
-hosts      = ["linux-x64"]
 [toolchain.options]
 packages = [
   { path = "pool/main/libx/libx11/libx11-dev_1.8.12-1_amd64.deb", sha256 = "530de60c9c6dadd997ae7d74eca2a41b25e849373a5ad5dcdb619aa05713d6e0" },
