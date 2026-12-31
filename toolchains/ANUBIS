@@ -202,7 +202,8 @@ toolchain(
         ),
         exe_deps = select(
             (target_platform, target_arch, runtime_linkage) => {
-                (windows, x64, dynamic) = Targets([ "//toolchains:msvc_crt" ]),
+                (windows, x64, dynamic) = Targets([ "//toolchains:msvc_crt", "//toolchains:win_float16" ]),
+                (windows, x64, static) = Targets([ "//toolchains:win_float16" ]),
                 (linux, x64, _) = linux_c_runtime,
                 default = [],
             }
@@ -442,7 +443,8 @@ toolchain(
                 (linux, x64, dynamic) = Targets([ "//toolchains:anubis_cxx", "//toolchains:anubis_unwind" ]) + linux_c_runtime,
                 # Zig's static libc++.a etc., linked into each module.
                 (linux, x64, static) = Targets([ "//toolchains:anubis_cxx_static", "//toolchains:anubis_unwind_static" ]) + linux_c_runtime,
-                (windows, x64, dynamic) = Targets([ "//toolchains:msvc_crt", "//toolchains:msvc_cxx_crt" ]),
+                (windows, x64, dynamic) = Targets([ "//toolchains:msvc_crt", "//toolchains:msvc_cxx_crt", "//toolchains:win_float16" ]),
+                (windows, x64, static) = Targets([ "//toolchains:win_float16" ]),
                 default = [],
             }
         ),
@@ -548,6 +550,21 @@ glibc(
     glibc_dir = RelPath("zig/lib/libc"),
     target_triple = glibc_target_triple,
     glibc_version = "2.28",
+)
+
+# Clang calls __truncdfhf2 for double to _Float16 conversions on Windows
+# x64 (mochi_core_test, simd_static_cast_test.cpp). MSVC's CRT does not
+# provide it. Use the same compiler-rt source as the Linux build.
+cc_static_library(
+    name = "win_float16",
+    lang = "c",
+    srcs = RelPaths([ "compiler_rt/lib/builtins/truncdfhf2.c" ]),
+    private_compiler_flags = [ "-O2", "-fno-builtin" ],
+    private_defines = [ "COMPILER_RT_HAS_FLOAT16" ],
+    private_headers = glob([
+        "compiler_rt/lib/builtins/**/*.h",
+        "compiler_rt/lib/builtins/**/*.inc",
+    ]),
 )
 
 # The compiler's builtins (__divti3, __truncdfhf2, __float128 helpers,
