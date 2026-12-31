@@ -18,6 +18,8 @@ cc_binary(
         "//toolchains/third_party:rapidjson",
     ]),
     include_dirs = RelPaths([ "superdex_mesh_cli/src" ]),
+    # The OCCT and Boost headers used by the CLI violate strict aliasing.
+    compiler_flags = [ "-fno-strict-aliasing" ],
     compiler_defines = [
         "CGAL_EIGEN3_ENABLED",
         "MOCHI_USE_EIGEN=1",

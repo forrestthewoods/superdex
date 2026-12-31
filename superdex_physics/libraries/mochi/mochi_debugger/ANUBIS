@@ -16,7 +16,7 @@ cc_static_library(
     public_headers = glob([
         "lib/include/**/*.h*",
     ]),
-    private_headers = [],
+    private_headers = glob([ "lib/src/**/*.h*" ]),
 )
 
 cc_binary(
@@ -47,6 +47,7 @@ cc_binary(
         "//superdex_physics/libraries/imguios:imguios",
         "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
         "//superdex_physics/libraries/mochi/mochi_renderer:mochi_renderer",
+        "//superdex_physics/libraries/mochi/third_party/tinyfiledialogs:tinyfiledialogs",
         ":mochi_debugger_lib",
     ]),
     include_dirs = RelPaths([ "app" ]),
@@ -56,13 +57,22 @@ cc_binary(
     ]),
 )
 
+# Set MOCHI_CHILD_TEST_HELPER to this binary's absolute path when running
+# mochi_debugger_test. This keeps the build directory out of the executable.
+cc_binary(
+    name = "child_process_test_helper",
+    lang = "cpp",
+    srcs = RelPaths([ "test_support/child_process_helper.cpp" ]),
+    compiler_flags = [ "-std=gnu++20" ],
+)
+
 cc_binary(
     name = "mochi_debugger_test",
     lang = "cpp",
     srcs = glob(
         includes = [ "test/**/*.cpp", "test/**/*.c" ],
         excludes = [ "**/internal/**" ],
-    ),
+    ) + RelPaths([ "mdb/agent_session.cpp" ]),
     deps = Targets([
         "//superdex_physics/libraries/mochi/mochi_core:mochi_core",
         "//superdex_physics/libraries/mochi/mochi_physics:mochi_physics",
@@ -72,8 +82,11 @@ cc_binary(
         "//superdex_physics/libraries/mochi:mochi_root",
         ":mochi_debugger_lib",
     ]),
+    include_dirs = RelPaths([ "mdb", "lib/src" ]),
     compiler_defines = [ "MOCHI_USE_REFLECTION=1" ],
     headers = glob([
         "test/**/*.h*",
+        "mdb/**/*.h*",
+        "lib/src/**/*.h*",
     ]),
 )

@@ -39,6 +39,7 @@ cc_binary(
     ),
     deps = Targets([
         "//superdex_physics/libraries/mochi/third_party/googletest:gtest",
+        "//superdex_physics/libraries/mochi/third_party/xxhash:xxhash",
         ":superdex_robotics",
     ]),
     include_dirs = RelPaths([ "src" ]),

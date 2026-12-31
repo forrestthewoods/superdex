@@ -1,0 +1,9 @@
+# Match the public CMake build, which compiles profiler scopes out.
+cc_static_library(
+    name = "superdex_profiler_scope",
+    lang = "cpp",
+    srcs = [],
+    public_include_dirs = RelPaths([ "include" ]),
+    public_headers = RelPaths([ "include/superdex_profiler/scope.h" ]),
+    public_defines = [ "SUPERDEX_PROFILER_DISABLE_SCOPES" ],
+)

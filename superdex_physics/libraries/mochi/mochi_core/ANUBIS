@@ -23,6 +23,7 @@ cc_static_library(
     public_defines = [
         "MOCHI_CORE_STATIC_LINKING=1",
         "MOCHI_INTERNAL=0",
+        "MOCHI_DBG_ALLOW_AUTO_START=0",
         "MOCHI_USE_EIGEN=1",
         "MOCHI_USE_HDF5=1",
     ] + select(
