@@ -846,7 +846,7 @@ TEST(BotSceneOverrideTest, OverrideFilePathsLoadArchiveSaveRelativizeAndTwoRootC
     std::filesystem::remove(resavedPath);
 
     auto const files = CollectBotSceneFiles(scenePath, ExpectOK{});
-    EXPECT_TRUE(files.contains(std::filesystem::weakly_canonical(sceneDir / "custom.obj")));
+    EXPECT_TRUE(files.contains(NormalizeBotPath(sceneDir / "custom.obj")));
     auto const archivePath = root / "station.superdex_scene_archive";
     ArchiveParams params;
     params.src = DynamicString(scenePath.generic_string());
